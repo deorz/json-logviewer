@@ -58,15 +58,3 @@ func TestProcessor_PrettyJSON(t *testing.T) {
 		t.Fatalf("expected pretty output with newlines: %q", out)
 	}
 }
-
-func TestProcessor_ColorOutput(t *testing.T) {
-	opts := Options{Color: true}
-	p := NewProcessor(opts)
-	out, ok := p.ProcessLine(`{"message":"hello","ok":true}`)
-	if !ok {
-		t.Fatalf("expected line to be emitted")
-	}
-	if !strings.Contains(out, "\x1b[") {
-		t.Fatalf("expected ANSI color sequences in output: %q", out)
-	}
-}

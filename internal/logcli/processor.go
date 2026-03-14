@@ -1,16 +1,11 @@
 package logcli
 
 import (
-	"bytes"
 	"encoding/json"
 	"fmt"
 	"strings"
-)
 
-const (
-	colorReset = "\x1b[0m"
-	colorKey   = "\x1b[36m"
-	colorValue = "\x1b[32m"
+	"github.com/TylerBrock/colorjson"
 )
 
 type Processor struct {
@@ -62,7 +57,11 @@ func (p *Processor) ProcessLine(line string) (string, bool) {
 	}
 
 	if p.opts.Color {
-		return colorizeJSON(parsed, p.opts.Pretty), true
+		colored, err := colorizeJSON(parsed, p.opts.Pretty)
+		if err != nil {
+			return line, true
+		}
+		return colored, true
 	}
 	return string(out), true
 }
@@ -109,84 +108,14 @@ func valueToString(v any) string {
 	}
 }
 
-func colorizeJSON(v any, pretty bool) string {
-	var b bytes.Buffer
-	writeColored(&b, v, pretty, 0)
-	return b.String()
-}
-
-func writeColored(b *bytes.Buffer, v any, pretty bool, depth int) {
-	switch vv := v.(type) {
-	case map[string]any:
-		b.WriteByte('{')
-		if pretty && len(vv) > 0 {
-			b.WriteByte('\n')
-		}
-		i := 0
-		for k, val := range vv {
-			if pretty {
-				b.WriteString(strings.Repeat("  ", depth+1))
-			}
-			b.WriteString(colorKey)
-			b.WriteString(fmt.Sprintf("%q", k))
-			b.WriteString(colorReset)
-			b.WriteByte(':')
-			if pretty {
-				b.WriteByte(' ')
-			}
-			writeColored(b, val, pretty, depth+1)
-			i++
-			if i < len(vv) {
-				b.WriteByte(',')
-			}
-			if pretty {
-				b.WriteByte('\n')
-			}
-		}
-		if pretty && len(vv) > 0 {
-			b.WriteString(strings.Repeat("  ", depth))
-		}
-		b.WriteByte('}')
-	case []any:
-		b.WriteByte('[')
-		for i, item := range vv {
-			if i > 0 {
-				b.WriteByte(',')
-				if pretty {
-					b.WriteByte(' ')
-				}
-			}
-			writeColored(b, item, pretty, depth+1)
-		}
-		b.WriteByte(']')
-	case string:
-		b.WriteString(colorValue)
-		b.WriteString(fmt.Sprintf("%q", vv))
-		b.WriteString(colorReset)
-	case float64:
-		b.WriteString(colorValue)
-		if vv == float64(int64(vv)) {
-			b.WriteString(fmt.Sprintf("%d", int64(vv)))
-		} else {
-			b.WriteString(fmt.Sprintf("%v", vv))
-		}
-		b.WriteString(colorReset)
-	case bool:
-		b.WriteString(colorValue)
-		if vv {
-			b.WriteString("true")
-		} else {
-			b.WriteString("false")
-		}
-		b.WriteString(colorReset)
-	case nil:
-		b.WriteString(colorValue)
-		b.WriteString("null")
-		b.WriteString(colorReset)
-	default:
-		raw, _ := json.Marshal(vv)
-		b.WriteString(colorValue)
-		b.Write(raw)
-		b.WriteString(colorReset)
+func colorizeJSON(v any, pretty bool) (string, error) {
+	formatter := colorjson.NewFormatter()
+	if pretty {
+		formatter.Indent = 2
 	}
+	out, err := formatter.Marshal(v)
+	if err != nil {
+		return "", err
+	}
+	return string(out), nil
 }
