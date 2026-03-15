@@ -13,11 +13,10 @@ type Filter struct {
 }
 
 type Options struct {
-	Filter  *Filter
-	Fields  []string
-	Pretty  bool
-	Color   bool
-	NoColor bool
+	Filter *Filter
+	Fields []string
+	Pretty bool
+	Color  bool
 }
 
 func ParseOptions(args []string) (Options, error) {
@@ -26,23 +25,16 @@ func ParseOptions(args []string) (Options, error) {
 
 	var filterRaw string
 	var fieldsRaw string
-	opts := Options{NoColor: true}
+
+	opts := Options{}
 
 	fs.StringVar(&filterRaw, "filter", "", "Filter JSON objects by key=value")
 	fs.StringVar(&fieldsRaw, "fields", "", "Select fields a,b,c")
 	fs.BoolVar(&opts.Pretty, "pretty", false, "Pretty-print JSON output")
 	fs.BoolVar(&opts.Color, "color", false, "Enable ANSI colors")
-	fs.BoolVar(&opts.NoColor, "no-color", true, "Disable ANSI colors")
 
 	if err := fs.Parse(args); err != nil {
 		return Options{}, err
-	}
-
-	if opts.Color {
-		opts.NoColor = false
-	}
-	if opts.NoColor {
-		opts.Color = false
 	}
 
 	if filterRaw != "" {
@@ -89,6 +81,5 @@ Flags:
   --fields a,b,c       Output only selected fields
   --pretty             Pretty-print JSON output
   --color              Enable ANSI colors
-  --no-color           Disable ANSI colors (default true)
 `)
 }

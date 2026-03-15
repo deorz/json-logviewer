@@ -15,25 +15,8 @@ func TestParseOptions_Defaults(t *testing.T) {
 	if opts.Color {
 		t.Fatalf("expected Color=false by default")
 	}
-	if !opts.NoColor {
-		t.Fatalf("expected NoColor=true by default")
-	}
 	if opts.Pretty {
 		t.Fatalf("expected Pretty=false by default")
-	}
-}
-
-func TestParseOptions_ColorOverridesNoColor(t *testing.T) {
-	opts, err := ParseOptions([]string{"--no-color", "--color"})
-	if err != nil {
-		t.Fatalf("unexpected error: %v", err)
-	}
-
-	if !opts.Color {
-		t.Fatalf("expected Color=true")
-	}
-	if opts.NoColor {
-		t.Fatalf("expected NoColor=false when --color is set")
 	}
 }
 
